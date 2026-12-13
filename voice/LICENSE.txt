@@ -1,3 +1,0 @@
-Die Audiodateien in diesem Ordner wurden mit dem Sprachmodell "Thorsten" (tts_models/de/thorsten/vits,
-von Thorsten Müller, https://github.com/thorstenMueller/Thorsten-Voice) erzeugt.
-Modell-Lizenz: Apache License 2.0 (laut Coqui-TTS-Modellverzeichnis).

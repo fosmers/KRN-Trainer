@@ -80,7 +80,7 @@ svg{display:block;width:100%}
 </head>
 <body>
 <main>
-<header><h1>KRN Hörtrainer</h1><span class="mut small">Kopfrechnen für den DLR-Test</span></header>
+<header><h1>KRN Hörtrainer</h1><span class="mut small">Kopfrechnen für den DLR-Test · Version 1.3</span></header>
 
 <section class="view" id="v-train">
   <p class="mut">Hören, im Kopf rechnen, Ergebnis tippen. Akustische Aufgaben werden von links nach rechts gerechnet, ohne Punkt vor Strich.</p>
@@ -109,7 +109,7 @@ svg{display:block;width:100%}
     <label class="small" style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="vall" style="width:18px;height:18px;accent-color:var(--acc)">Auch Stimmen anderer Sprachen zeigen</label>
     <p class="small mut" id="vcount" style="margin:0 0 8px"></p>
     <button class="b" id="vtest">Stimme testen</button>
-    <p class="note">Auf dem iPhone den Stummschalter ausschalten, sonst bleibt die Stimme still. Thorsten ist eine freie KI-Stimme (Thorsten-Voice, Apache-2.0-Lizenz), die als Audiodateien in der App steckt und offline funktioniert. Aviation-Aufgaben nutzen weiter die iOS-Stimme. iOS gibt Web-Apps nicht alle Systemstimmen frei, Siri-Stimmen gar nicht.</p>
+    <p class="note">Auf dem iPhone den Stummschalter ausschalten, sonst bleibt die Stimme still. Jürgen ist eine freie KI-Stimme (Kyutai Pocket TTS), die als Audiodateien in der App steckt und offline funktioniert. Aviation-Aufgaben nutzen weiter die iOS-Stimme. iOS gibt Web-Apps nicht alle Systemstimmen frei, Siri-Stimmen gar nicht.</p>
   </details>
 </section>
 
@@ -261,13 +261,13 @@ const AVI={
 
 /* ---------- Sprache und Ton ---------- */
 const TTS='speechSynthesis' in window;let voices=[];
-const fillV=()=>{let all=TTS?speechSynthesis.getVoices():[];voices=$('vall').checked?all.slice():all.filter(v=>/^de/i.test(v.lang));if(!voices.length)voices=all;voices.sort((a,b)=>(/^de/i.test(b.lang)-/^de/i.test(a.lang))||a.name.localeCompare(b.name));$('vcount').textContent=`Thorsten ist in der App enthalten. Dazu meldet iOS ${voices.length} Systemstimmen.`;$('voice').innerHTML='<option value="clip">Thorsten (KI-Stimme, empfohlen)</option>'+voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');const pv=S.prefs.voice||'clip';if(pv==='clip')$('voice').value='clip';else{const i=voices.findIndex(v=>v.name===pv);$('voice').value=i>=0?i:'clip'}};
+const fillV=()=>{let all=TTS?speechSynthesis.getVoices():[];voices=$('vall').checked?all.slice():all.filter(v=>/^de/i.test(v.lang));if(!voices.length)voices=all;voices.sort((a,b)=>(/^de/i.test(b.lang)-/^de/i.test(a.lang))||a.name.localeCompare(b.name));$('vcount').textContent=`Jürgen ist in der App enthalten. Dazu meldet iOS ${voices.length} Systemstimmen.`;$('voice').innerHTML='<option value="clip">Jürgen (KI-Stimme, empfohlen)</option>'+voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');const pv=S.prefs.voice||'clip';if(pv==='clip')$('voice').value='clip';else{const i=voices.findIndex(v=>v.name===pv);$('voice').value=i>=0?i:'clip'}};
 fillV();if(TTS){speechSynthesis.onvoiceschanged=fillV;[300,1000,2500,5000].forEach(t=>setTimeout(fillV,t))}$('vall').onchange=fillV;document.querySelector('#voice').closest('details').addEventListener('toggle',fillV);
 if(S.prefs.rate)$('rate').value=S.prefs.rate;
 $('voice').onchange=$('rate').onchange=()=>{S.prefs.voice=$('voice').value==='clip'?'clip':(voices[$('voice').value]||{}).name;S.prefs.rate=$('rate').value;save()};
 let AC=null;
 const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}return AC};
-/* Thorsten: vorab erzeugte Bausteine */
+/* Jürgen: vorab erzeugte Bausteine */
 const WORD={plus:'plus',minus:'minus',mal:'mal',geteilt:'div',hoch:null,Wurzel:'wurzel',dritte:'wurzel3'};
 const toClips=t=>{
  const w=t.replace(/[.?,]/g,'').split(/\s+/).filter(Boolean),out=[];
@@ -282,7 +282,7 @@ const toClips=t=>{
   return null}
  return out};
 const BUF=new Map();
-const getBuf=k=>{if(!BUF.has(k))BUF.set(k,fetch('voice/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>ac().decodeAudioData(b,res,rej))).catch(e=>{BUF.delete(k);throw e}));return BUF.get(k)};
+const getBuf=k=>{if(!BUF.has(k))BUF.set(k,fetch('voice2/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>ac().decodeAudioData(b,res,rej))).catch(e=>{BUF.delete(k);throw e}));return BUF.get(k)};
 let playing=[],playTok=0;
 const hush=()=>{playTok++;playing.forEach(s=>{try{s.stop()}catch(e){}});playing=[];if(TTS)speechSynthesis.cancel()};
 const sayTTS=(t,done)=>{if(!TTS){done&&done();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=voices[$('voice').value];if(v){u.voice=v;u.lang=v.lang}else u.lang='de-DE';u.rate=+$('rate').value;let f=0;const fin=()=>{if(!f){f=1;done&&done()}};u.onend=fin;u.onerror=fin;setTimeout(fin,9000);speechSynthesis.speak(u)};

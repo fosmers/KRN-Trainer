@@ -1,0 +1,2 @@
+Die Audiodateien in diesem Ordner wurden mit Kyutai Pocket TTS (Sprache: german_24l, Stimme: "juergen")
+erzeugt: https://github.com/kyutai-labs/pocket-tts. Modellgewichte laut Anbieter unter CC-BY-4.0.
