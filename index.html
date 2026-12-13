@@ -106,8 +106,10 @@ svg{display:block;width:100%}
       <label>Stimme<select id="voice"></select></label>
       <label>Sprechtempo<select id="rate"><option value="0.9">Langsam</option><option value="1" selected>Normal</option><option value="1.15">Schnell</option><option value="1.3">Sehr schnell</option></select></label>
     </div>
+    <label class="small" style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="vall" style="width:18px;height:18px;accent-color:var(--acc)">Auch Stimmen anderer Sprachen zeigen</label>
+    <p class="small mut" id="vcount" style="margin:0 0 8px"></p>
     <button class="b" id="vtest">Stimme testen</button>
-    <p class="note">Auf dem iPhone den Stummschalter ausschalten, sonst bleibt die Stimme still. Bessere deutsche Stimmen gibt es unter Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen.</p>
+    <p class="note">Auf dem iPhone den Stummschalter ausschalten, sonst bleibt die Stimme still. iOS gibt Web-Apps nicht alle Stimmen frei: Siri-Stimmen sind nie verfügbar, und neu geladene Stimmen erscheinen oft erst nach einem Neustart des iPhones.</p>
   </details>
 </section>
 
@@ -259,8 +261,8 @@ const AVI={
 
 /* ---------- Sprache und Ton ---------- */
 const TTS='speechSynthesis' in window;let voices=[];
-const fillV=()=>{if(!TTS)return;const all=speechSynthesis.getVoices();voices=all.filter(v=>/^de/i.test(v.lang));if(!voices.length)voices=all;$('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option>Standard</option>';const i=voices.findIndex(v=>v.name===S.prefs.voice);if(i>=0)$('voice').value=i};
-if(TTS){fillV();speechSynthesis.onvoiceschanged=fillV}else $('voice').innerHTML='<option>Keine Sprachausgabe verfügbar</option>';
+const fillV=()=>{if(!TTS)return;const all=speechSynthesis.getVoices();voices=$('vall').checked?all.slice():all.filter(v=>/^de/i.test(v.lang));if(!voices.length)voices=all;voices.sort((a,b)=>(/^de/i.test(b.lang)-/^de/i.test(a.lang))||a.name.localeCompare(b.name));$('vcount').textContent=`${voices.length} Stimmen gefunden (${all.length} insgesamt)`;$('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option>Standard</option>';const i=voices.findIndex(v=>v.name===S.prefs.voice);if(i>=0)$('voice').value=i};
+if(TTS){fillV();speechSynthesis.onvoiceschanged=fillV;[300,1000,2500,5000].forEach(t=>setTimeout(fillV,t));$('vall').onchange=fillV;document.querySelector('#voice').closest('details').addEventListener('toggle',fillV)}else $('voice').innerHTML='<option>Keine Sprachausgabe verfügbar</option>';
 if(S.prefs.rate)$('rate').value=S.prefs.rate;
 $('voice').onchange=$('rate').onchange=()=>{S.prefs.voice=(voices[$('voice').value]||{}).name;S.prefs.rate=$('rate').value;save()};
 const speak=(t,done)=>{if(!TTS){done&&done();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=voices[$('voice').value];if(v){u.voice=v;u.lang=v.lang}else u.lang='de-DE';u.rate=+$('rate').value;let f=0;const fin=()=>{if(!f){f=1;done&&done()}};u.onend=fin;u.onerror=fin;setTimeout(fin,9000);speechSynthesis.speak(u)};
