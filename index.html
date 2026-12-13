@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KRN Hörtrainer</title>
+<meta name="claude:search" content="Eine Kopfrechen-Trainings-App fürs Handy, die Rechenaufgaben laut vorliest, wie beim akustischen Kopfrechnen in Piloten-Eignungstests. Drei Stufen bis zur Testsimulation, ein frei einstellbarer Modus, ein Drill für Quadrat- und Kubikzahlen und ein Extra mit Aviation-Rechnungen. Eingabe über einen großen Ziffernblock, Statistik mit Fortschrittsgraph und Fehlerauswertung.">
+<meta name="theme-color" content="#06222e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KRN">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#fff,#0c3242);--line:light-dark(#b9dbe6,#1d4c5e);--mut:light-dark(#3d6372,#9cc4d2);--acc:#ff2e7e;--ok:light-dark(#0b7a55,#4fd1a1);--bad:light-dark(#c4103f,#ff6b98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 72px) env(safe-area-inset-left)}
+h1,h2,h3,.g{font-family:"Space Grotesk",system-ui,sans-serif}
+h1{font-size:34px;line-height:1.05;margin:0}
+h2{font-size:22px;margin:24px 0 10px}
+h3{font-size:17px;margin:0 0 4px}
+main{max-width:720px;margin:0 auto;padding:20px 16px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.lv{display:grid;gap:10px;margin-top:14px}
+.lv button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.lv button:focus-visible{outline:3px solid var(--acc)}
+.lv .n{font-family:"Space Grotesk";font-size:30px;font-weight:700;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg)}
+.lv .hot .n{background:var(--acc);color:#fff}
+.lv .go{font-weight:600;color:var(--acc)}
+button.b{font:inherit;font-weight:600;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:inherit;cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.set label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+select{font:inherit;font-size:16px;color:inherit;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chips label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;cursor:pointer;background:var(--card)}
+.chips input{accent-color:var(--acc);width:18px;height:18px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{all:unset;cursor:pointer;text-align:center;padding:12px 4px;font-size:14px;font-weight:600;color:var(--mut)}
+nav button[aria-current=true]{color:var(--acc)}
+.view[hidden],#run[hidden]{display:none}
+#run{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px)}
+#run .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#run .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:8px 0}
+#task{font-family:"Space Grotesk";font-weight:700;font-size:clamp(28px,8vw,48px);line-height:1.1;min-height:1.1em}
+#disp{font-family:"Space Grotesk";font-size:40px;font-weight:700;min-height:56px;min-width:60%;border-bottom:3px solid var(--ink);padding:0 8px}
+#fb{min-height:1.5em;font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.bar{width:100%;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transform-origin:left}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;width:100%;margin:0 auto}
+.pad button{font:700 26px "Space Grotesk",sans-serif;min-height:62px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer;touch-action:manipulation}
+.pad button:active{background:var(--line)}
+.pad .okb{background:var(--acc);border-color:var(--acc);color:#fff}
+.kpi{display:flex;flex-wrap:wrap;gap:22px;margin:8px 0 14px}
+.kpi b{display:block;font-family:"Space Grotesk";font-size:32px;line-height:1}
+.kpi span{font-size:13px;color:var(--mut)}
+.r{display:grid;grid-template-columns:6.5em minmax(0,1fr) 6.8em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.r .t{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.r .t i{display:block;height:100%;background:var(--ink)}
+.r .t i.lo{background:var(--acc)}
+ul.l{list-style:none;margin:0;padding:0;font-size:14px}
+ul.l li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+svg{display:block;width:100%}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:8px}
+.facts span{font-size:13px;text-align:center;padding:8px 2px;border-radius:8px;background:var(--line)}
+.facts .f0{background:var(--bad);color:#fff}.facts .f1{background:#f6a5bf;color:#06222e}.facts .f2{background:var(--ok);color:#fff}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--acc);color:#fff;margin-left:6px;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>KRN Hörtrainer</h1><span class="mut small">Kopfrechnen für den DLR-Test</span></header>
+
+<section class="view" id="v-train">
+  <p class="mut">Hören, im Kopf rechnen, Ergebnis tippen. Akustische Aufgaben werden von links nach rechts gerechnet, ohne Punkt vor Strich.</p>
+  <div class="lv" id="levels"></div>
+  <details class="card" style="margin-top:14px">
+    <summary>Frei einstellen</summary>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="small mut">Rechenarten</legend><div class="chips" id="f-ops"></div></fieldset>
+    <div class="set">
+      <label>Zahlen pro Aufgabe<select id="f-nums"><option value="2">2</option><option value="3">3</option><option value="23" selected>2 bis 3</option></select></label>
+      <label>Zahlenbereich<select id="f-range"><option value="100">bis 100</option><option value="1000" selected>bis 1000</option><option value="10000">bis 10000</option></select></label>
+      <label>Darbietung<select id="f-mode"><option value="ear">Nur hören</option><option value="both" selected>Hören und sehen</option><option value="eye">Nur sehen</option></select></label>
+      <label>Rechenregel<select id="f-pvs"><option value="0" selected>Links nach rechts</option><option value="1">Punkt vor Strich</option></select></label>
+      <label>Zeit pro Aufgabe<select id="f-sec"><option value="5">5 s</option><option value="8">8 s</option><option value="10">10 s</option><option value="15" selected>15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="0">ohne Limit</option></select></label>
+      <label>Signalton 5 s vorher<select id="f-beep"><option value="1" selected>An</option><option value="0">Aus</option></select></label>
+      <label>Wiederholen<select id="f-rep"><option value="0" selected>Nicht erlaubt</option><option value="1">Erlaubt</option></select></label>
+      <label>Anzahl Aufgaben<select id="f-n"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
+    </div>
+    <button class="b p" id="f-go">Freies Training starten</button>
+  </details>
+  <details class="card" style="margin-top:14px">
+    <summary>Stimme und Tempo</summary>
+    <div class="set">
+      <label>Stimme<select id="voice"></select></label>
+      <label>Sprechtempo<select id="rate"><option value="0.9">Langsam</option><option value="1" selected>Normal</option><option value="1.15">Schnell</option><option value="1.3">Sehr schnell</option></select></label>
+    </div>
+    <button class="b" id="vtest">Stimme testen</button>
+    <p class="note">Auf dem iPhone den Stummschalter ausschalten, sonst bleibt die Stimme still. Bessere deutsche Stimmen gibt es unter Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen.</p>
+  </details>
+</section>
+
+<section class="view" id="v-drill" hidden>
+  <p class="mut">Grundwissen, das SkyTest empfiehlt: Quadratzahlen bis 30 und Kubikzahlen bis 10, auch rückwärts als Wurzel.</p>
+  <div class="card">
+    <div class="set">
+      <label>Inhalt<select id="d-what"><option value="sq">Quadrate 2–30</option><option value="cu">Kubik 2–10</option><option value="all" selected>Beides</option></select></label>
+      <label>Richtung<select id="d-dir"><option value="fw" selected>Potenz (17² = ?)</option><option value="rv">Wurzel (√289 = ?)</option><option value="mix">Gemischt</option></select></label>
+      <label>Darbietung<select id="d-mode"><option value="eye">Nur sehen</option><option value="both" selected>Hören und sehen</option><option value="ear">Nur hören</option></select></label>
+      <label>Zeit pro Aufgabe<select id="d-sec"><option value="3">3 s</option><option value="5" selected>5 s</option><option value="8">8 s</option><option value="0">ohne Limit</option></select></label>
+      <label>Anzahl<select id="d-n"><option>20</option><option selected>30</option><option>50</option></select></label>
+    </div>
+    <button class="b p" id="d-go">Drill starten</button>
+  </div>
+  <h2>Was sitzt schon?</h2>
+  <p class="small mut">Grün: sicher (ab 80 %), Rosa: wackelig, Rot: unter 50 %, Grau: noch nicht geübt.</p>
+  <div id="factgrid"></div>
+</section>
+
+<section class="view" id="v-avi" hidden>
+  <p class="mut">Extra, nicht Teil des KRN-Tests: Faustformeln aus dem Cockpit. Antworten mit bis zu 5 % Abweichung zählen als richtig.</p>
+  <div class="card">
+    <fieldset style="border:0;padding:0;margin:0"><legend class="small mut">Aufgabentypen</legend><div class="chips" id="a-types"></div></fieldset>
+    <div class="set">
+      <label>Darbietung<select id="a-mode"><option value="both" selected>Hören und sehen</option><option value="eye">Nur sehen</option><option value="ear">Nur hören</option></select></label>
+      <label>Zeit pro Aufgabe<select id="a-sec"><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option><option value="0">ohne Limit</option></select></label>
+      <label>Anzahl<select id="a-n"><option>10</option><option selected>15</option><option>25</option></select></label>
+    </div>
+    <button class="b p" id="a-go">Aviation starten</button>
+  </div>
+  <h2>Faustformeln</h2>
+  <ul class="l" id="a-rules"></ul>
+</section>
+
+<section class="view" id="v-stats" hidden>
+  <div class="chips" id="s-filter"></div>
+  <div id="s-body"></div>
+  <h2>Backup</h2>
+  <div class="card">
+    <p class="small mut" style="margin-top:0">Deine Statistik liegt nur auf diesem Gerät. Sichere sie ab und zu als Datei, z. B. in iCloud Drive.</p>
+    <div class="row">
+      <button class="b" id="bk-save">Backup sichern</button>
+      <button class="b" id="bk-copy">Als Text kopieren</button>
+      <label class="b" style="display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:12px;min-height:48px;padding:0 20px;font-weight:600;cursor:pointer">Backup laden<input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden></label>
+    </div>
+    <details style="margin-top:8px"><summary class="small">Backup als Text einfügen</summary><textarea id="bk-text" rows="4" style="width:100%;font:14px monospace;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:8px"></textarea><button class="b" id="bk-paste">Einfügen und laden</button></details>
+    <p id="bk-msg" class="note"></p>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-v="train">Training</button>
+  <button data-v="drill">Drill</button>
+  <button data-v="avi">Aviation</button>
+  <button data-v="stats">Statistik</button>
+</nav>
+
+<div id="run" hidden aria-live="polite">
+  <div class="top"><span id="prog" class="mut">–</span><span id="score" class="mut small"></span><button class="b" id="stop" style="min-height:40px;padding:0 14px">Beenden</button></div>
+  <div class="mid">
+    <div id="hint" class="mut small"></div>
+    <div id="task"></div>
+    <div class="bar"><i id="tbar"></i></div>
+    <div id="disp" aria-label="Deine Eingabe"></div>
+    <div id="fb"></div>
+  </div>
+  <div class="pad" id="pad"></div>
+  <div class="row" style="justify-content:center;margin-top:8px"><button class="b" id="rep">Wiederholen</button></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1).replace('.',',');
+
+/* ---------- Speicher ---------- */
+const KEY='krn-app-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.ses=S.ses||[];S.facts=S.facts||{};S.prefs=S.prefs||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- Rechenarten ---------- */
+const OPS={'+':{w:'plus',v:'+',k:1},'-':{w:'minus',v:'−',k:1},'*':{w:'mal',v:'×',k:1.3},'/':{w:'geteilt durch',v:'÷',k:1.3}};
+const OPN={'+':'Plus','-':'Minus','*':'Mal','/':'Geteilt','pw':'Potenz','rt':'Wurzel'};
+const LV={
+ 1:{name:'Einstieg',desc:'2 Zahlen · + − × ÷ · bis 100 · sehen und hören · 20 s',nums:[2],ops:['+','-','*','/'],pw:[],range:100,pvs:0,mode:'both',sec:20,beep:0,rep:1,n:20},
+ 2:{name:'Aufbau',desc:'2–3 Zahlen · dazu Quadrate · bis 1000 · nur hören · 15 s',nums:[2,3],ops:['+','-','*','/'],pw:['sq'],range:1000,pvs:0,mode:'ear',sec:15,beep:1,rep:0,n:20},
+ 3:{name:'Testsimulation',desc:'2–3 Zahlen · alle Rechenarten inkl. Potenz und Wurzel · nur hören · 10 s mit Signalton · kein Wiederholen',nums:[2,3],ops:['+','-','*','/'],pw:['sq','cu','r2','r3'],range:1000,pvs:0,mode:'ear',sec:10,beep:1,rep:0,n:30}
+};
+const LIM={100:200,1000:5000,10000:50000},MUL={100:12,1000:25,10000:50},RF={100:1,1000:1.3,10000:1.6};
+
+const pterm=k=>{
+ if(k==='sq'){const x=R(2,30);return{v:x*x,s:`${x} hoch 2`,d:`${x}²`,f:`${x}²`,t:'pw'}}
+ if(k==='cu'){const x=R(2,10);return{v:x**3,s:`${x} hoch 3`,d:`${x}³`,f:`${x}³`,t:'pw'}}
+ if(k==='r2'){const x=R(2,30);return{v:x,s:`Wurzel aus ${x*x}`,d:`√${x*x}`,f:`${x}²`,t:'rt'}}
+ const x=R(2,10);return{v:x,s:`dritte Wurzel aus ${x**3}`,d:`∛${x**3}`,f:`${x}³`,t:'rt'};
+};
+const evalL=(v,o)=>{let r=v[0];for(let i=0;i<o.length;i++){const b=v[i+1],op=o[i];r=op=='+'?r+b:op=='-'?r-b:op=='*'?r*b:r/b;if(!Number.isInteger(r)||r<0)return NaN}return r};
+const evalP=(v,o)=>{const a=[v[0]],ops=[];for(let i=0;i<o.length;i++){if(o[i]=='*')a[a.length-1]*=v[i+1];else if(o[i]=='/')a[a.length-1]/=v[i+1];else{ops.push(o[i]);a.push(v[i+1])}}let r=a[0];ops.forEach((op,i)=>r=op=='+'?r+a[i+1]:r-a[i+1]);return r};
+
+const genCalc=c=>{
+ for(let tries=0;tries<400;tries++){
+  const n=P(c.nums),ops=[];for(let i=1;i<n;i++)ops.push(P(c.ops));
+  const pwAt=c.pw.length&&Math.random()<.45?R(0,n-1):-1;
+  const terms=[];
+  for(let i=0;i<n;i++){
+   if(i===pwAt){terms.push(pterm(P(c.pw)));continue}
+   const prev=ops[i-1],small=prev==='*'||prev==='/';
+   const x=small?R(2,MUL[c.range]):R(2,c.range-1);
+   terms.push({v:x,s:String(x),d:String(x)});
+  }
+  const v=terms.map(t=>t.v);
+  const a=c.pvs?evalP(v,ops):evalL(v,ops);
+  if(!Number.isInteger(a)||a<0||a>LIM[c.range])continue;
+  if(c.pvs&&ops.some((o,i)=>o==='/'&&!Number.isInteger(v[i]/v[i+1])))continue;
+  const alt=c.pvs?evalL(v,ops):evalP(v,ops);
+  const tags=[...new Set([...ops,...terms.filter(t=>t.t).map(t=>t.t)])];
+  const diff=(n===3?1.5:1)*Math.max(...tags.map(t=>OPS[t]?OPS[t].k:1.5))*RF[c.range];
+  let s=terms[0].s,d=terms[0].d;
+  ops.forEach((o,i)=>{s+=` ${OPS[o].w} ${terms[i+1].s}`;d+=` ${OPS[o].v} ${terms[i+1].d}`});
+  return{s,d,a,alt:Number.isInteger(alt)&&alt!==a?alt:null,tags,n,diff,facts:terms.filter(t=>t.f).map(t=>t.f)};
+ }
+ const x=R(10,99),y=R(10,99);return{s:`${x} plus ${y}`,d:`${x} + ${y}`,a:x+y,alt:null,tags:['+'],n:2,diff:1,facts:[]};
+};
+
+const genDrill=c=>{
+ const cu=c.what==='cu'||(c.what==='all'&&Math.random()<.3);
+ const x=cu?R(2,10):R(2,30),p=cu?3:2,val=x**p;
+ const rv=c.dir==='rv'||(c.dir==='mix'&&Math.random()<.5);
+ const f=`${x}${cu?'³':'²'}`;
+ if(rv)return{s:`${cu?'dritte ':''}Wurzel aus ${val}`,d:`${cu?'∛':'√'}${val}`,a:x,tags:['rt'],n:1,diff:1,facts:[f]};
+ return{s:`${x} hoch ${p}`,d:f,a:val,tags:['pw'],n:1,diff:1,facts:[f]};
+};
+
+const AVI={
+ kt2kmh:{name:'kt → km/h',rule:'km/h ≈ kt × 2 − 10 % (genau × 1,852)',g:()=>{const v=R(8,25)*10;return{s:`${v} Knoten in Kilometer pro Stunde`,d:`${v} kt = ? km/h`,a:Math.round(v*1.852),tol:.05}}},
+ kmh2kt:{name:'km/h → kt',rule:'kt ≈ km/h ÷ 2 + 10 % (genau ÷ 1,852)',g:()=>{const v=R(15,45)*10;return{s:`${v} Kilometer pro Stunde in Knoten`,d:`${v} km/h = ? kt`,a:Math.round(v/1.852),tol:.05}}},
+ ft2m:{name:'ft → m',rule:'m ≈ ft × 3 ÷ 10 (genau × 0,3048)',g:()=>{const v=R(2,24)*500;return{s:`${v} Fuß in Meter`,d:`${v} ft = ? m`,a:Math.round(v*.3048),tol:.05}}},
+ m2ft:{name:'m → ft',rule:'ft ≈ m × 10 ÷ 3 (genau ÷ 0,3048)',g:()=>{const v=R(3,40)*100;return{s:`${v} Meter in Fuß`,d:`${v} m = ? ft`,a:Math.round(v/.3048),tol:.05}}},
+ time:{name:'Flugzeit',rule:'Minuten = Strecke (NM) ÷ GS (kt) × 60',g:()=>{for(;;){const gs=P([60,90,100,120,150,180,240]),m=R(2,24)*5,d=gs*m/60;if(Number.isInteger(d))return{s:`${d} nautische Meilen bei ${gs} Knoten. Flugzeit in Minuten?`,d:`${d} NM bei ${gs} kt = ? min`,a:m,tol:0}}}},
+ fuel:{name:'Treibstoff',rule:'Liter = Verbrauch (l/h) × Minuten ÷ 60',g:()=>{for(;;){const f=P([24,30,36,40,45,60,90,120]),m=R(1,12)*15,l=f*m/60;if(Number.isInteger(l))return{s:`Verbrauch ${f} Liter pro Stunde, Flugzeit ${m} Minuten. Wie viele Liter?`,d:`${f} l/h × ${m} min = ? l`,a:l,tol:0}}}},
+ sink:{name:'Sinkrate 3°',rule:'Sinkrate (ft/min) ≈ GS (kt) × 5',g:()=>{const gs=R(7,16)*10;return{s:`Groundspeed ${gs} Knoten, 3 Grad Gleitpfad. Sinkrate in Fuß pro Minute?`,d:`GS ${gs} kt, 3° = ? ft/min`,a:gs*5,tol:.06}}}
+};
+
+/* ---------- Sprache und Ton ---------- */
+const TTS='speechSynthesis' in window;let voices=[];
+const fillV=()=>{if(!TTS)return;const all=speechSynthesis.getVoices();voices=all.filter(v=>/^de/i.test(v.lang));if(!voices.length)voices=all;$('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option>Standard</option>';const i=voices.findIndex(v=>v.name===S.prefs.voice);if(i>=0)$('voice').value=i};
+if(TTS){fillV();speechSynthesis.onvoiceschanged=fillV}else $('voice').innerHTML='<option>Keine Sprachausgabe verfügbar</option>';
+if(S.prefs.rate)$('rate').value=S.prefs.rate;
+$('voice').onchange=$('rate').onchange=()=>{S.prefs.voice=(voices[$('voice').value]||{}).name;S.prefs.rate=$('rate').value;save()};
+const speak=(t,done)=>{if(!TTS){done&&done();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=voices[$('voice').value];if(v){u.voice=v;u.lang=v.lang}else u.lang='de-DE';u.rate=+$('rate').value;let f=0;const fin=()=>{if(!f){f=1;done&&done()}};u.onend=fin;u.onerror=fin;setTimeout(fin,9000);speechSynthesis.speak(u)};
+let AC=null;
+const beep=()=>{try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.18)}catch(e){}};
+$('vtest').onclick=()=>speak('28 plus 5 mal 4');
+
+/* ---------- Durchlauf ---------- */
+let run=null,raf=0,buf='';
+const pad=['7','8','9','4','5','6','1','2','3','±','0','⌫'];
+$('pad').innerHTML=pad.map(k=>`<button data-k="${k}" aria-label="${k==='⌫'?'Löschen':k==='±'?'Vorzeichen':k}">${k}</button>`).join('')+'<button data-k="ok" class="okb" style="grid-column:1/-1">OK</button>';
+const showBuf=()=>$('disp').textContent=buf;
+const key=k=>{if(!run||!run.q)return;if(k==='ok')return submit(false);if(k==='⌫')buf=buf.slice(0,-1);else if(k==='±')buf=buf.startsWith('-')?buf.slice(1):'-'+buf;else if(k===','){if(!buf.includes(','))buf+=','}else if(buf.replace('-','').length<7)buf+=k;showBuf()};
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)key(b.dataset.k)});
+document.addEventListener('keydown',e=>{if(!run)return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='-')key('±');else if(e.key==='Enter'){e.preventDefault();key('ok')}else if(e.key===' '&&!$('rep').hidden){e.preventDefault();$('rep').click()}});
+
+const start=cfg=>{
+ if(TTS)speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+ run={cfg,i:0,ok:0,log:[],q:null,pts:0};
+ $('run').hidden=false;$('score').textContent='';
+ $('rep').hidden=!cfg.rep||cfg.mode==='eye';
+ next();
+};
+const next=()=>{
+ if(run.i>=run.cfg.n)return finish();
+ const c=run.cfg,q=c.gen(c);run.q=q;run.i++;run.t0=0;run.beeped=0;buf='';showBuf();
+ $('prog').textContent=`${c.title} · ${run.i}/${c.n}`;
+ $('fb').textContent='';$('fb').className='';
+ $('hint').textContent=c.mode==='ear'?'Zuhören':'';
+ $('task').textContent=c.mode==='ear'?'…':q.d;
+ $('tbar').style.transform='scaleX(1)';
+ const go=()=>{if(run&&run.q===q&&!run.t0){if(c.mode==='ear')$('task').textContent='?';timer()}};
+ if(c.mode==='eye')go();else speak(q.s,go);
+};
+const timer=()=>{
+ const c=run.cfg,ms=c.sec*1000,t0=performance.now();run.t0=t0;
+ if(!ms){$('tbar').style.transform='scaleX(1)';return}
+ const tick=now=>{if(!run||!run.q)return;const el=now-t0,f=Math.max(0,1-el/ms);$('tbar').style.transform=`scaleX(${f})`;
+  if(c.beep&&!run.beeped&&ms>5000&&el>=ms-5000){run.beeped=1;beep()}
+  if(f>0)raf=requestAnimationFrame(tick);else submit(true)};
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+};
+const kind=(q,x)=>{
+ if(x===null)return'Zeit abgelaufen / keine Eingabe';
+ if(q.alt!==null&&x===q.alt)return run.cfg.pvs?'Links nach rechts gerechnet':'Punkt vor Strich angewendet';
+ if(x===-q.a)return'Vorzeichenfehler';
+ const d=Math.abs(x-q.a);
+ if([10,100,1000].includes(d))return'Stellenfehler (um 10, 100 oder 1000 daneben)';
+ if(d<=2)return'Knapp daneben (±1–2)';
+ if(q.a&&String(x).length!==String(q.a).length)return'Größenordnung falsch';
+ return'Rechenfehler';
+};
+const submit=timeout=>{
+ if(!run||!run.q)return;
+ const q=run.q,c=run.cfg;run.q=null;cancelAnimationFrame(raf);if(TTS)speechSynthesis.cancel();
+ const raw=buf.replace(',','.'),x=raw===''||raw==='-'?null:Number(raw);
+ const ok=x!==null&&(q.tol?Math.abs(x-q.a)<=Math.max(1,q.a*q.tol):x===q.a);
+ const dt=run.t0?Math.min((performance.now()-run.t0)/1000,c.sec||999):(c.sec||0);
+ const e={d:q.d,a:q.a,x,ok,dt,tags:q.tags,n:q.n,facts:q.facts||[]};
+ if(!ok&&!q.tol)e.k=kind(q,x);
+ if(ok){run.ok++;run.pts+=Math.round(10*q.diff*(1+(c.sec?Math.max(0,(c.sec-dt)/c.sec):0)))}
+ run.log.push(e);
+ (q.facts||[]).forEach(f=>{const s=S.facts[f]||(S.facts[f]={n:0,ok:0});s.n++;if(ok)s.ok++});
+ $('task').textContent=q.d.includes('?')?q.d.replace('?',fmt(q.a)):`${q.d} = ${fmt(q.a)}`;
+ $('fb').textContent=ok?(q.tol&&x!==q.a?`Richtig (genau: ${fmt(q.a)})`:'Richtig'):timeout&&x===null?'Zeit abgelaufen':`Falsch · deine Antwort: ${raw||'–'}`+(e.k&&e.k.startsWith('Punkt')?' · Punkt vor Strich!':'');
+ $('fb').className=ok?'ok':'bad';
+ if(q.rule)$('hint').textContent=q.rule;
+ $('score').textContent=`${run.ok}/${run.log.length} richtig`;
+ setTimeout(()=>{if(run)next()},ok?900:(q.rule?3200:2300));
+};
+const stop=()=>{cancelAnimationFrame(raf);if(TTS)speechSynthesis.cancel();$('run').hidden=true};
+$('stop').onclick=()=>{if(run&&run.log.length)finish();else{run=null;stop()}};
+$('rep').onclick=()=>{if(run&&run.q)speak(run.q.s)};
+
+const finish=()=>{
+ const r=run;run=null;stop();
+ const by={},nn={},errs={};
+ r.log.forEach(e=>{e.tags.forEach(t=>{const b=by[t]||(by[t]={n:0,ok:0,t:0});b.n++;if(e.ok){b.ok++;b.t+=e.dt}});
+  const m=nn[e.n]||(nn[e.n]={n:0,ok:0,t:0});m.n++;if(e.ok){m.ok++;m.t+=e.dt}
+  if(e.k)errs[e.k]=(errs[e.k]||0)+1});
+ const okT=r.log.filter(e=>e.ok);
+ const ses={t:Date.now(),lv:r.cfg.lv,n:r.log.length,ok:r.ok,avg:okT.length?okT.reduce((s,e)=>s+e.dt,0)/okT.length:null,pts:r.pts,by,nn,errs};
+ S.ses.push(ses);if(S.ses.length>800)S.ses=S.ses.slice(-800);save();
+ lastRun={ses,log:r.log};show('stats');
+};
+let lastRun=null;
+
+/* ---------- Ansichten ---------- */
+const show=v=>{document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v==='stats')renderStats();if(v==='drill')renderFacts();window.scrollTo(0,0)};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+
+$('levels').innerHTML=Object.entries(LV).map(([k,l])=>`<button data-l="${k}" class="${k==3?'hot':''}"><span class="n">${k}</span><span><h3>${l.name}${k==3?'<span class="tag">DLR-nah</span>':''}</h3><span class="small mut">${l.desc} · ${l.n} Aufgaben</span></span><span class="go">Start</span></button>`).join('');
+$('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=LV[b.dataset.l];start({...l,lv:'L'+b.dataset.l,title:'Stufe '+b.dataset.l,gen:genCalc})};
+
+const fo=S.prefs.free||{};
+$('f-ops').innerHTML=[['+','Plus'],['-','Minus'],['*','Mal'],['/','Geteilt'],['sq','Quadrat'],['cu','Kubik'],['r2','Wurzel'],['r3','3. Wurzel']].map(([k,n])=>`<label><input type="checkbox" value="${k}" ${(fo.ops?fo.ops.includes(k):['+','-','*','/'].includes(k))?'checked':''}>${n}</label>`).join('');
+['nums','range','mode','pvs','sec','beep','rep','n'].forEach(k=>{if(fo[k]!=null)$('f-'+k).value=fo[k]});
+$('f-go').onclick=()=>{
+ const sel=[...document.querySelectorAll('#f-ops input:checked')].map(i=>i.value);
+ const ops=sel.filter(s=>OPS[s]),pw=sel.filter(s=>!OPS[s]);
+ if(!ops.length){$('f-go').textContent='Mindestens eine Grundrechenart wählen';setTimeout(()=>$('f-go').textContent='Freies Training starten',2000);return}
+ const g=k=>$('f-'+k).value;
+ S.prefs.free={ops:sel,nums:g('nums'),range:g('range'),mode:g('mode'),pvs:g('pvs'),sec:g('sec'),beep:g('beep'),rep:g('rep'),n:g('n')};save();
+ start({lv:'F',title:'Frei',gen:genCalc,ops,pw,nums:g('nums')==='23'?[2,3]:[+g('nums')],range:+g('range'),mode:g('mode'),pvs:+g('pvs'),sec:+g('sec'),beep:+g('beep'),rep:+g('rep'),n:+g('n')});
+};
+
+$('d-go').onclick=()=>start({lv:'D',title:'Drill',gen:genDrill,what:$('d-what').value,dir:$('d-dir').value,mode:$('d-mode').value,sec:+$('d-sec').value,beep:0,rep:1,n:+$('d-n').value});
+
+$('a-types').innerHTML=Object.entries(AVI).map(([k,a])=>`<label><input type="checkbox" value="${k}" checked>${a.name}</label>`).join('');
+$('a-rules').innerHTML=Object.values(AVI).map(a=>`<li><b>${a.name}</b><span>${a.rule}</span></li>`).join('');
+$('a-go').onclick=()=>{
+ const ts=[...document.querySelectorAll('#a-types input:checked')].map(i=>i.value);if(!ts.length)return;
+ start({lv:'A',title:'Aviation',mode:$('a-mode').value,sec:+$('a-sec').value,beep:0,rep:1,n:+$('a-n').value,gen:()=>{const k=P(ts),q=AVI[k].g();return{...q,tags:[k],n:1,diff:1,rule:AVI[k].rule}}});
+};
+
+/* ---------- Statistik ---------- */
+const FL=[['all','Alle'],['L1','Stufe 1'],['L2','Stufe 2'],['L3','Stufe 3'],['F','Frei'],['D','Drill'],['A','Aviation']];
+let flt=S.prefs.flt||'L3';
+const tagName=t=>OPN[t]||(AVI[t]&&AVI[t].name)||t;
+const bars=(obj,label)=>Object.entries(obj).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([k,b])=>{const p=Math.round(b.ok/b.n*100);return`<div class="r"><span>${esc(label(k))}</span><span class="t"><i class="${p<70?'lo':''}" style="width:${p}%"></i></span><span>${p} % · ${b.ok?(b.t/b.ok).toFixed(1)+' s':'–'}</span></div>`}).join('');
+const merge=list=>{const o={};list.forEach(m=>Object.entries(m||{}).forEach(([k,b])=>{const x=o[k]||(o[k]={n:0,ok:0,t:0});x.n+=b.n;x.ok+=b.ok;x.t+=b.t}));return o};
+
+const chart=(el,pts,yMax,unit,color)=>{
+ const draw=()=>{
+  const W=el.clientWidth||320,H=150,l=34,r=8,t=10,b=22;
+  if(pts.length<2){el.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="13">Ab 2 Durchgängen erscheint hier dein Verlauf</text>`;el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.setAttribute('height',H);return}
+  const X=i=>l+(W-l-r)*i/(pts.length-1),Y=v=>t+(H-t-b)*(1-v/yMax);
+  const ticks=[0,yMax/2,yMax];
+  const avg=pts.map((p,i)=>{const s=pts.slice(Math.max(0,i-4),i+1);return s.reduce((a,b)=>a+b,0)/s.length});
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.setAttribute('height',H);
+  el.innerHTML=ticks.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".15"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${Math.round(v)}${unit}</text>`).join('')
+   +pts.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.5" fill="currentColor" opacity=".35"/>`).join('')
+   +`<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${avg.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`
+   +`<text x="${l}" y="${H-4}" font-size="11" fill="currentColor" opacity=".7">Durchgang 1</text><text x="${W-r}" y="${H-4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${pts.length}</text>`;
+ };
+ draw();const ro=new ResizeObserver(draw);ro.observe(el);
+};
+
+const renderStats=()=>{
+ $('s-filter').innerHTML=FL.map(([k,n])=>`<label><input type="radio" name="flt" value="${k}" ${k===flt?'checked':''}>${n}</label>`).join('');
+ const list=S.ses.filter(s=>flt==='all'||s.lv===flt);
+ let h='';
+ if(lastRun){const s=lastRun.ses,wrong=lastRun.log.filter(e=>!e.ok);
+  h+=`<h2>Letzter Durchgang</h2><div class="card"><div class="kpi"><div><b>${Math.round(s.ok/s.n*100)} %</b><span>richtig (${s.ok}/${s.n})</span></div><div><b>${s.avg?s.avg.toFixed(1)+' s':'–'}</b><span>Ø Zeit bei richtigen</span></div><div><b>${s.pts}</b><span>Punkte</span></div></div>${bars(s.by,tagName)}`
+  +(wrong.length?`<h3 style="margin-top:14px">Falsch beantwortet</h3><ul class="l">${wrong.map(e=>`<li><span>${esc(e.d)} = <b>${fmt(e.a)}</b></span><span class="mut">${e.x===null?'–':esc(e.x)}${e.k?' · '+esc(e.k):''}</span></li>`).join('')}</ul>`:'')+`</div>`}
+ if(!list.length){h+=`<p class="mut" style="margin-top:16px">Für diesen Filter gibt es noch keine Durchgänge.</p>`;$('s-body').innerHTML=h;return}
+ const last=list.slice(-10);
+ const n=list.reduce((a,s)=>a+s.n,0),ok=list.reduce((a,s)=>a+s.ok,0);
+ const okLast=last.reduce((a,s)=>a+s.ok,0),nLast=last.reduce((a,s)=>a+s.n,0);
+ const avgs=last.filter(s=>s.avg!=null);
+ h+=`<h2>Fortschritt</h2><div class="card"><div class="kpi"><div><b>${list.length}</b><span>Durchgänge</span></div><div><b>${n}</b><span>Aufgaben gesamt</span></div><div><b>${Math.round(okLast/nLast*100)} %</b><span>Trefferquote, letzte 10</span></div><div><b>${avgs.length?(avgs.reduce((a,s)=>a+s.avg,0)/avgs.length).toFixed(1)+' s':'–'}</b><span>Ø Zeit, letzte 10</span></div></div>
+  <h3>Trefferquote</h3><svg id="c1" style="color:var(--ink)"></svg>
+  <h3 style="margin-top:14px">Ø Sekunden pro richtiger Aufgabe</h3><svg id="c2" style="color:var(--ink)"></svg>
+  <p class="note">Punkte: einzelne Durchgänge. Linie: Schnitt der letzten 5.</p></div>`;
+ const by=merge(last.map(s=>s.by)),nn=merge(last.map(s=>s.nn));
+ h+=`<h2>Nach Rechenart</h2><div class="card">${bars(by,tagName)}${Object.keys(nn).length>1?`<h3 style="margin-top:12px">Nach Anzahl Zahlen</h3>${bars(nn,k=>k==1?'1 Zahl':k+' Zahlen')}`:''}<p class="note">Letzte 10 Durchgänge. Rot: unter 70 % richtig.</p></div>`;
+ const errs={};list.forEach(s=>Object.entries(s.errs||{}).forEach(([k,c])=>errs[k]=(errs[k]||0)+c));
+ const ek=Object.entries(errs).sort((a,b)=>b[1]-a[1]);
+ if(ek.length){const tot=ek.reduce((a,e)=>a+e[1],0);h+=`<h2>Wiederkehrende Fehler</h2><div class="card">${ek.map(([k,c])=>`<div class="r" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 4em"><span>${esc(k)}</span><span class="t"><i class="lo" style="width:${c/ek[0][1]*100}%"></i></span><span>${c}× · ${Math.round(c/tot*100)} %</span></div>`).join('')}`;
+  const fw=Object.entries(S.facts).filter(([,f])=>f.n-f.ok>=2).sort((a,b)=>(b[1].n-b[1].ok)-(a[1].n-a[1].ok)).slice(0,12);
+  if(fw.length)h+=`<h3 style="margin-top:12px">Potenzen, die öfter danebengehen</h3><ul class="l">${fw.map(([k,f])=>`<li><span>${esc(k)}</span><span class="mut">${f.n-f.ok}× falsch von ${f.n}</span></li>`).join('')}</ul>`;
+  h+=`</div>`}
+ $('s-body').innerHTML=h;
+ chart($('c1'),list.map(s=>s.ok/s.n*100),100,'%','var(--acc)');
+ const av=list.filter(s=>s.avg!=null).map(s=>s.avg);chart($('c2'),av,Math.max(5,Math.ceil(Math.max(...av,1)/5)*5),'s','var(--acc)');
+};
+$('s-filter').addEventListener('change',e=>{flt=e.target.value;S.prefs.flt=flt;save();renderStats()});
+
+const renderFacts=()=>{
+ const cell=k=>{const f=S.facts[k];const c=!f?'':f.ok/f.n>=.8?'f2':f.ok/f.n>=.5?'f1':'f0';return`<span class="${c}" title="${f?f.ok+'/'+f.n:'neu'}">${k}</span>`};
+ const sq=[];for(let x=2;x<=30;x++)sq.push(cell(x+'²'));const cu=[];for(let x=2;x<=10;x++)cu.push(cell(x+'³'));
+ $('factgrid').innerHTML=`<h3>Quadratzahlen</h3><div class="facts">${sq.join('')}</div><h3 style="margin-top:14px">Kubikzahlen</h3><div class="facts">${cu.join('')}</div>`;
+};
+
+/* ---------- Backup ---------- */
+const msg=t=>$('bk-msg').textContent=t;
+const dump=()=>JSON.stringify({app:'krn',v:1,at:new Date().toISOString(),data:{ses:S.ses,facts:S.facts}});
+$('bk-save').onclick=async()=>{
+ const name=`krn-backup-${new Date().toLocaleDateString('sv')}.json`,blob=new Blob([dump()],{type:'application/json'});
+ try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'KRN Backup'});msg('Backup geteilt.');return}}catch(e){if(e.name==='AbortError')return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();msg('Backup heruntergeladen.')}catch(e){msg('Speichern nicht möglich, nutze „Als Text kopieren“.')}
+};
+$('bk-copy').onclick=async()=>{try{await navigator.clipboard.writeText(dump());msg('Backup in die Zwischenablage kopiert, z. B. in Notizen einfügen.')}catch(e){$('bk-text').value=dump();$('bk-text').closest('details').open=true;msg('Kopieren nicht erlaubt: Text unten markieren und kopieren.')}};
+const restore=txt=>{
+ try{const o=JSON.parse(txt);if(o.app!=='krn'||!o.data||!Array.isArray(o.data.ses))throw 0;
+  const seen=new Set(S.ses.map(s=>s.t));const add=o.data.ses.filter(s=>s&&typeof s.t==='number'&&!seen.has(s.t));
+  S.ses=S.ses.concat(add).sort((a,b)=>a.t-b.t);
+  Object.entries(o.data.facts||{}).forEach(([k,f])=>{if(!S.facts[k]||S.facts[k].n<f.n)S.facts[k]={n:+f.n||0,ok:+f.ok||0}});
+  save();renderStats();msg(`${add.length} Durchgänge übernommen.`)}catch(e){msg('Das ist kein gültiges KRN-Backup.')}
+};
+$('bk-file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value=''};
+$('bk-paste').onclick=()=>restore($('bk-text').value);
+
+show('train');
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
